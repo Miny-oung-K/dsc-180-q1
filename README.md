@@ -6,7 +6,7 @@ Course projects and reproducible technical workflows.
 |---|---|---|
 | Harmonic Lab | [app/harmonic-lab](https://github.com/Miny-oung-K/dsc-180-q1/tree/app/harmonic-lab) | This is an interactive website for creating, visualizing, recording, and filtering sounds to explore how frequencies and harmonics shape waveforms and vowel sounds. |
 | Air Violin | [app/air-violin](https://github.com/Miny-oung-K/dsc-180-q1/tree/app/air-violin) | This website implements a camera-controlled electric violin with a harmonic mixer |
-| Sound Interpolation Explorer | [app/between-mouth-sounds](https://github.com/Miny-oung-K/dsc-180-q1/tree/app/between-mouth-sounds) | This website lets users record two different sounds and move a slider to synthesize a continuous sound between them. |
+| Sound Interpolation Explorer | [app/between-mouth-sounds](https://github.com/Miny-oung-K/dsc-180-q1/tree/app/between-mouth-sounds) | Record mouth sounds along a 2D drawing or hand-gesture map and explore smoothly synthesized intermediate sounds, including tonal and noisy components. |
 
 
 ## Contribution Statement
@@ -172,90 +172,90 @@ The command should exit successfully and print `PASS` messages.
 
 # Sound Interpolation Explorer
 
-The Sound Interpolation Explorer is a browser-based application that records two mouth-made sounds and synthesizes a continuous sound between them. Moving a slider changes the synthesized sound’s characteristics.
+Between is a browser-based instrument that learns recorded mouth sounds and synthesizes intermediate sounds across a two-dimensional map. The **drawing canvas** uses pointer movement; **hand control** uses finger openness and wrist tilt rather than absolute camera x/y position. Both tabs share the same updated sound model.
 
-## 1. Access the Code
+[Hosted website](https://sound-between-studio.mik061.chatgpt.site/) · [Hand control](https://sound-between-studio.mik061.chatgpt.site/hand.html) · [Detailed project README](https://github.com/Miny-oung-K/dsc-180-q1/blob/app/between-mouth-sounds/README.md)
 
-Clone the public repository and switch to the project branch:
+Hosted access depends on the site's sharing settings. The local version can be run independently.
+
+## 1. Access the code
+
+Clone the current application branch:
 
 ```sh
-git clone https://github.com/Miny-oung-K/dsc-180-q1.git
+git clone --branch app/between-mouth-sounds --single-branch https://github.com/Miny-oung-K/dsc-180-q1.git
 cd dsc-180-q1
-git switch app/between-mouth-sounds
 ```
 
-To reproduce the checkpoint version specifically:
+Run the remaining commands from this branch's repository root. If you already cloned the repository, switch to `app/between-mouth-sounds` first. The `main` branch is a project index; the application files are on the app branch.
 
-```sh
-git checkout 81edf5f54e5d4d1db73d6be33f40a5790652eed7
-```
+The earlier two-sound slider checkpoint is preserved at commit `81edf5f54e5d4d1db73d6be33f40a5790652eed7`. That historical version predates the 2D map, camera controls, and improved tone/noise model. Use the latest app branch for the features described below.
 
-## 2. Data Access and Storage
+## 2. Data access and storage
 
-No external dataset or API key is required.
+No external audio dataset, API key, or account is required. Record your own mouth sounds, upload audio in the drawing tab, or use the built-in synthetic demos. Sustained vowels, humming, singing, and fricatives such as “sss” and “shhh” are useful inputs.
 
-Recordings and their analysis are stored locally in the browser using IndexedDB. They are not uploaded to a server or included in this repository. If browser storage is unavailable, recordings remain available only while the tab is open.
+Recordings, learned features, map geometry, and calibration are stored locally in browser IndexedDB. Audio is not uploaded. Camera frames are processed on-device and are not recorded or uploaded. Personal recordings are not included in the public repository. When storage is unavailable, persistence is not guaranteed; keep the tab open.
 
-The **Start over** button clears both recordings and their analysis.
+Each tab has its own sound collection. **Use my saved drawing sounds** copies drawings into an empty hand collection without changing the original. **Start over** clears the drawing landscape; **Clear hand sounds** clears hand recordings while preserving calibration. Storage is specific to the browser and origin: hosted and local versions do not automatically share recordings.
 
-For reproducible testing without a microphone, the repository includes tests that generate synthetic audio directly in memory. These inputs include voiced tones, vowel-like sounds, hisses, clicks, and silence. No audio files need to be downloaded. The noise generator uses a fixed random seed.
+## 3. Software dependencies
 
-## 3. Software Dependencies
+- Git to obtain the code.
+- Python 3 to serve the static website; instructions were validated with Python 3.12.3.
+- A current browser supporting Web Audio, AudioWorklet, MediaRecorder, IndexedDB, Web Workers, WebAssembly, and microphone/camera permissions.
+- A microphone for your own recordings and a camera for hand control. Demos provide synthetic audio without microphone recording.
+- Node.js and npm only for automated checks; tests were validated with Node.js 25.1.0.
 
-### Running the website
+No `npm install`, application build, conda environment, or backend database is required. The MediaPipe JavaScript runtime, WebAssembly files, and hand-landmark model are bundled under `dist/vendor/mediapipe/` and `dist/models/`, with dependency notices retained. Google Fonts supplies typography; fallback fonts are available.
 
-- Python 3, used to serve the website locally.
-- A current browser supporting:
-  - Web Audio API and AudioWorklet
-  - MediaRecorder and microphone access
-  - IndexedDB
-- A microphone for recording your own sounds. Alternatively, use audio uploads or the built-in synthetic AH/MM demo.
-
-### Running the automated tests
-
-- Node.js and npm. The tests were validated using Node.js 25.
-
-The project has no third-party JavaScript package dependencies. No `npm install`, API keys, conda environment, or build step is required.
-
-The website requests Google Fonts for typography. If those fonts are unavailable, the browser uses fallback fonts.
-
-## 4. Run the Website
-
-From the repository root, run:
+## 4. Run the website
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-On Windows, if `python3` is unavailable, use:
+On Windows, if `python3` is unavailable:
 
 ```sh
 py -3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Open the following address in your browser:
+Open:
 
-http://127.0.0.1:8000
+- Drawing canvas: <http://127.0.0.1:8000/>
+- Hand control: <http://127.0.0.1:8000/hand.html>
 
-Allow microphone access when prompted.
+Use localhost or HTTPS, not a directly opened HTML file: microphone/camera access and AudioWorklet require a supported secure context. Grant permissions when requested. Keep the server running and press `Ctrl+C` to stop it.
 
-Use this local server rather than opening `index.html` directly. Microphone recording and AudioWorklet require a supported secure context, such as localhost or an HTTPS website.
+## 5. Record, learn, and explore
 
-To stop the server, press `Ctrl+C` in the terminal.
+**Drawing canvas:** Enable the microphone, then hold the pointer down and draw while vocalizing. Recording starts with the stroke and stops on release. Change your voice while drawing to associate different sounds with different parts of the line. A nearly stationary stroke becomes one sustained sound. Add up to 12 recordings, press **Learn sounds**, and explore with the pointer or focus the canvas and use arrow keys. Drawing recordings are limited to 60 seconds. Existing strokes support uploads and replacement recordings.
 
-## 5. Reproduce the Automated Results
+**Hand control:** Enable the camera and show one well-lit hand, palm facing the camera. Optionally calibrate a loose fist, open palm, and left/right tilt. Press **Record at this gesture**, vocalize while holding or changing the gesture, then press again to stop. Add up to 12 examples, press **Learn sounds**, and select **Explore with my hand**. Hand recordings are limited to 30 seconds. Gesture movement is smoothed; tracking loss fades playback and prolonged loss stops active recording. Large sound dots are removed, while paths, labels, dotted influence lines, and the live position marker remain. Very small gesture paths still collapse to one position.
 
-From the repository root, run:
+For a repeatable demonstration without personal recordings, select **Try a pitch-wave landscape** in an empty drawing landscape, learn it, and follow the paths. In an empty hand collection, **Load demo sounds**, learn them, enable the camera, and explore using openness and tilt. These demos exercise the same synthesis model as personal recordings.
+
+## 6. Updated interpolation model
+
+The learning step extracts active sound sections and leaves out silence. Lines use 160 ms analysis windows, normally spaced at least 65 ms apart, preserving recording timestamps and bridging silent gaps between active models.
+
+Each section stores pitch, up to 80 harmonic amplitudes, a continuous tonal-energy estimate, and a noise envelope across 64 logarithmically spaced frequency bands. Unlike the earlier voiced-or-unvoiced choice, this retains both buzz and friction in mixed sounds such as “zz.” It is acoustic feature extraction, not speech recognition or neural-model training.
+
+Inverse-distance-squared weights determine nearby recordings' influence. Timestamp interpolation, Gaussian weighting between nearby curve sections, and softened weights around overlaps reduce spatial jumps. Pitch and harmonic amplitudes interpolate logarithmically; noise envelopes use noise-weighted averages.
+
+AudioWorklet generates harmonics plus shaped random-phase noise using 1,024-sample frames with 50% overlap. Parameter smoothing uses time constants of 35–70 ms, and camera gestures receive an additional 90 ms smoothing stage. The app generates a new waveform from interpolated features rather than simply crossfading original clips.
+
+These are synthesized approximations, not exact recording replays or a physical mouth simulation. Sustained sounds generally work better than sentences, clicks, or abrupt attacks. Results depend on recordings, map layout, lighting, tracking, and device performance.
+
+## 7. Reproduce the automated results
+
+From the app branch's repository root:
 
 ```sh
 npm test
 ```
 
-This runs:
+The command runs all nine regression suites, including the new tone/noise-learning checks, and should exit successfully with `PASS` results. Tests cover voiced/noisy sounds, silence rejection, timestamp alignment, spatial interpolation, smooth transitions around curves and overlaps, gesture measurements, mocked recording/tracking lifecycles, and stochastic noise synthesis. Synthetic inputs are generated in memory; no audio dataset or generated result file is required.
 
-```sh
-node tests/test-mouth.mjs
-node tests/test-voice.mjs
-```
-
-A successful run prints a `PASS` message and a JSON summary containing `"result":"PASS"`, then exits successfully.
+The synthetic and mocked tests do not replace actual microphone/camera testing or establish perceptual quality for every voice. Detailed file descriptions, limitations, and human/AI contributions are in the [app branch README](https://github.com/Miny-oung-K/dsc-180-q1/blob/app/between-mouth-sounds/README.md).
